@@ -1,0 +1,12 @@
+<meta>
+    <info author="PanamaCod" name="Ejemplo con licencia PanamaStore" type="script" version="1.0.0" />
+
+    <!-- Configura aquí tu clave antes de usar el script -->
+    <script src="config.lua" type="server" />
+
+    <!-- La comprobación de licencia. En tus scripts reales entrega esto COMPILADO (.luac) -->
+    <script src="licencia.lua" type="server" />
+
+    <!-- A partir de aquí va la lógica de tu script. Solo corre si la licencia es válida. -->
+    <script src="script.lua" type="server" />
+</meta>

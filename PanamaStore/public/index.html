@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PanamaStore · Scripts MTA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tienda gamer con orgullo panameño, energética y directa
+   IDEA: la bandera de Panamá en cuartos + un skyline nocturno de la Cinta Costera estilo juego
+   PICTURE: escena de ciudad de noche con torres, mar y estrellas de la bandera
+   COLOUR and TYPE: negro dominante, rojo #D21034 único acento; Anton + Rubik
+   LAYOUT: hero escena completa, catálogo con filtros y carrito lateral, pasos de compra, FAQ, footer */
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f2f2f2;--card:#141414;--line:#2a2a2a;--mut:#a8a8a8;--blue:#D21034;--red:#D21034;--deep:#000}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:.01em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff4d6d;outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;border-bottom:3px solid var(--red)}
+.nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:28px Anton,sans-serif}
+.logo b{color:var(--red);font-weight:400}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+.nav ul a{color:#d6d6d6;text-decoration:none;padding:10px 12px;border-radius:8px;display:block}.nav ul a:hover{background:#ffffff14;color:#fff}
+.cartbtn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;display:flex;gap:8px;align-items:center}
+.cartbtn span{background:#fff;color:var(--red);border-radius:99px;padding:0 8px;font-size:14px}
+.cartbtn em{font-style:normal;font-weight:500;opacity:.9}
+.disc{background:transparent;border:2px solid var(--red);color:#fff;text-decoration:none;border-radius:10px;padding:10px 14px;min-height:44px;display:flex;align-items:center;font-weight:700}
+.ubox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ubox img{width:34px;height:34px;border-radius:50%;border:2px solid var(--red)}
+.ubox span{font-weight:700;max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ubox button{min-height:44px;border-radius:10px;padding:8px 12px;font-weight:700;border:2px solid var(--red);background:var(--red);color:#fff}
+.ubox .out{background:transparent}
+.ubox[hidden],.disc[hidden]{display:none}
+@media(max-width:900px){.nav ul{display:none}.disc,.ubox{margin-left:auto}}
+@media(max-width:480px){.ubox span{display:none}}
+</style>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#inicio" aria-label="PanamaStore inicio">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#fff"/><rect x="20" y="0" width="20" height="20" fill="#D21034"/><rect x="0" y="20" width="20" height="20" fill="#111"/><path id="st" d="M10 4l1.8 5.4h5.6l-4.6 3.3 1.8 5.4-4.6-3.4-4.6 3.4 1.8-5.4L2.6 9.4h5.6z" fill="#111"/><use href="#st" x="20" y="20" fill="#D21034" style="fill:#D21034"/></svg>
+    Panama<b>Store</b>
+  </a>
+  <ul id="navcats"><li><a href="#inicio">Inicio</a></li><li><a href="#catalogo" data-go="Todos">Catálogo</a></li><li><a href="#catalogo" data-go="Scripts">Scripts</a></li><li><a href="#catalogo" data-go="Packs de armas">Packs de armas</a></li></ul>
+  <button class="disc" id="loginBtn">Entrar con Discord</button>
+  <div class="ubox" id="ubox" hidden></div>
+  <button class="cartbtn" id="openCart" aria-label="Abrir carrito">Carrito <span id="cartCount">0</span><em id="cartSub">$0.00</em></button>
+</div></nav>
+
+<style>
+.hero{position:relative;background:linear-gradient(#000,#0d0204 60%,#2a0509);color:#fff;overflow:hidden;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;position:relative;z-index:2;padding-top:clamp(30px,6vw,80px)}
+.hero h1{font-size:clamp(52px,10vw,124px);line-height:.95}
+.hero h1 b{color:var(--red);font-weight:400;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:56ch;color:#cfcfcf;margin:0}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid transparent}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 6px 0 #8c0a22}.btn.red:hover{transform:translateY(-2px)}
+.btn.ghost{border-color:#ffffffa0;color:#fff}.btn.ghost:hover{background:#ffffff18}
+.stats{display:flex;gap:clamp(18px,4vw,48px);flex-wrap:wrap;margin-top:10px}
+.stats div{font-size:14px;color:#a8a8a8}.stats strong{display:block;font:32px Anton,sans-serif;color:#fff}
+.scene{display:block;width:100%;height:clamp(220px,32vw,400px);margin-top:-30px;position:relative;z-index:1}
+.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+</style>
+<header class="hero band" id="inicio">
+  <div class="wrap">
+    <h1>Scripts MTA<br>hechos con <b>PanamaCod</b></h1>
+    <p>Recursos Lua listos para tu servidor de Multi Theft Auto: inventarios, armas, trabajos, HUDs y modos de juego. Optimizados, compilados y con soporte en español.</p>
+    <div class="ctas"><a class="btn red" href="#catalogo">Ver scripts</a><a class="btn ghost" href="#contacto">Pedir script a medida</a></div>
+    <div class="stats"><div><strong>100%</strong>código propio</div><div><strong>Lua</strong>compilado o abierto</div><div><strong>ES</strong>soporte en español</div></div>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="tower" x1="0" x2="1"><stop offset="0" stop-color="#0c0c0c"/><stop offset=".7" stop-color="#161616"/><stop offset="1" stop-color="#242424"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" y2="1"><stop offset="0" stop-color="#240408"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <pattern id="win" width="14" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="6" height="8" fill="#ff3b55" opacity=".5"/></pattern>
+      <path id="star" d="M0-10l2.9 6.9 7.6.6-5.8 4.9 1.8 7.4L0 5.8-6.5 9.8l1.8-7.4L-10.5-2.5l7.6-.6z"/>
+    </defs>
+    <g fill="#fff"><use href="#star" class="tw" x="140" y="60"/><use href="#star" class="tw" x="1050" y="40" fill="#D21034" style="animation-delay:1s"/><circle cx="380" cy="30" r="1.6"/><circle cx="620" cy="70" r="1.4"/><circle cx="860" cy="25" r="1.8"/><circle cx="240" cy="110" r="1.2"/></g>
+    <circle cx="960" cy="110" r="38" fill="#D21034" opacity=".85"/>
+    <g>
+      <rect x="60" y="200" width="70" height="200" fill="url(#tower)"/><rect x="60" y="200" width="70" height="200" fill="url(#win)"/>
+      <rect x="150" y="140" width="60" height="260" fill="url(#tower)"/><rect x="150" y="140" width="60" height="260" fill="url(#win)"/>
+      <rect x="230" y="230" width="90" height="170" fill="url(#tower)"/><rect x="230" y="230" width="90" height="170" fill="url(#win)"/>
+      <path d="M350 400V120q30-40 60 0v280z" fill="url(#tower)"/><path d="M350 400V120q30-40 60 0v280z" fill="url(#win)"/>
+      <path d="M440 400V90l40-30 40 30v310z" fill="url(#tower)"/><path d="M440 400V90l40-30 40 30v310z" fill="url(#win)"/>
+      <rect x="478" y="20" width="4" height="40" fill="#555"/><circle cx="480" cy="20" r="4" fill="#D21034" class="tw"/>
+      <path d="M550 400V150q0-20 30-30v280z" fill="url(#tower)"/><path d="M550 400V150q0-20 30-30v280z" fill="url(#win)"/>
+      <rect x="600" y="180" width="80" height="220" fill="url(#tower)"/><rect x="600" y="180" width="80" height="220" fill="url(#win)"/>
+      <path d="M700 400V110c20 0 40 30 40 60v230z" fill="url(#tower)"/><path d="M700 400V110c20 0 40 30 40 60v230z" fill="url(#win)"/>
+      <rect x="760" y="210" width="70" height="190" fill="url(#tower)"/><rect x="760" y="210" width="70" height="190" fill="url(#win)"/>
+      <rect x="850" y="160" width="55" height="240" fill="url(#tower)"/><rect x="850" y="160" width="55" height="240" fill="url(#win)"/>
+      <rect x="925" y="240" width="100" height="160" fill="url(#tower)"/><rect x="925" y="240" width="100" height="160" fill="url(#win)"/>
+      <rect x="1045" y="190" width="60" height="210" fill="url(#tower)"/><rect x="1045" y="190" width="60" height="210" fill="url(#win)"/>
+      <rect x="1120" y="250" width="80" height="150" fill="url(#tower)"/><rect x="1120" y="250" width="80" height="150" fill="url(#win)"/>
+    </g>
+    <rect y="340" width="1200" height="60" fill="url(#sea)"/>
+    <path d="M0 340h1200" stroke="#D21034" stroke-width="4"/>
+    <g stroke="#ff3b55" stroke-width="2" opacity=".4"><path d="M120 360h60M420 372h80M700 362h50M980 376h90"/></g>
+  </svg>
+</header>
+
+<style>
+.cat h2{font-size:clamp(34px,5vw,52px)}
+.cathead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{font:16px Rubik,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{min-height:40px;padding:6px 16px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #D2103440;border-color:#D21034}
+.thumb{height:130px;position:relative;display:grid;place-items:center;color:#fff}
+.thumb svg{width:64px;height:64px}
+.timg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;left:10px;background:#000000a0;color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.ver{position:absolute;bottom:10px;left:10px;background:#000;color:#fff;border:1px solid #D21034;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.chip em{font-style:normal;opacity:.7;margin-left:4px}
+.clr{background:none;border:0;color:var(--red);font-weight:700;min-height:40px;padding:6px 10px;text-decoration:underline}
+.buy .acts{display:flex;gap:6px}
+.det{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:10px;min-height:44px;padding:8px 12px;font-weight:700}
+.free{color:#ff4d6d}
+.modal{position:fixed;inset:0;z-index:55;display:none;place-items:center;padding:16px;background:#000b}
+.modal.on{display:grid}
+.mbox{background:var(--card);border-radius:18px;max-width:560px;width:100%;overflow:hidden;border:1px solid var(--line);max-height:92vh;overflow-y:auto}
+.mbox .thumb{height:170px}.mbox .body{padding:20px}.mbox h3{font-size:34px}
+.mbox ul{margin:4px 0;padding-left:20px;color:var(--mut)}
+.hot{position:absolute;top:10px;right:10px;background:#D21034;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{font-size:24px}
+.body p{margin:0;color:var(--mut);font-size:15px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}.feat span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mut)}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+.price{font:28px Anton,sans-serif;white-space:nowrap}.price small{font:14px Rubik;color:var(--mut)}
+.add{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 16px;font-weight:700}
+.add.in{background:var(--blue)}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+</style>
+<section class="band cat" id="catalogo"><div class="wrap">
+  <div class="cathead">
+    <div><h2>Todo para tu servidor</h2><p style="margin:4px 0 0;color:var(--mut)">Catálogo · <strong id="count">0</strong> recursos</p></div>
+    <div class="tools">
+      <label for="q" style="position:absolute;left:-9999px">Buscar</label>
+      <input id="q" type="search" placeholder="Buscar recurso…">
+      <label for="sort" style="position:absolute;left:-9999px">Ordenar</label>
+      <select id="sort"><option value="pop">Recomendados</option><option value="new">Más recientes</option><option value="low">Precio: menor a mayor</option><option value="high">Precio: mayor a menor</option><option value="name">Nombre A-Z</option></select>
+      <label for="pf" style="position:absolute;left:-9999px">Precio</label>
+      <select id="pf"><option value="all">Cualquier precio</option><option value="free">Gratis</option><option value="10">Menos de $10</option><option value="25">Menos de $25</option></select>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  
+</div></section>
+
+<style>
+.how{background:#000;color:#fff;border-block:3px solid var(--red)}
+.how h2{font-size:clamp(34px,5vw,52px);margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:20px}
+.step i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--red);font:22px Anton,sans-serif;font-style:normal;margin-bottom:12px}
+.step h3{font-size:24px;margin-bottom:6px}.step p{margin:0;color:#bdbdbd}
+</style>
+<section class="band how" id="como"><div class="wrap">
+  <h2>Cómo comprar</h2>
+  <div class="steps">
+    <div class="step"><i>1</i><h3>Elige tus scripts</h3><p>Añade al carrito lo que necesita tu servidor. Puedes combinar varios.</p></div>
+    <div class="step"><i>2</i><h3>Envía tu pedido</h3><p>Al finalizar se genera un resumen con un código de pedido para mandarlo por Discord.</p></div>
+    <div class="step"><i>3</i><h3>Paga y recibe</h3><p>Acordamos el método de pago y te entrego el recurso con su licencia por Discord.</p></div>
+    <div class="step"><i>4</i><h3>Soporte incluido</h3><p>Te ayudo a instalarlo en tu servidor y recibes las actualizaciones del script.</p></div>
+  </div>
+</div></section>
+
+<style>
+.faq h2{font-size:clamp(34px,5vw,52px);margin-bottom:20px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;max-width:860px}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--red);font:24px Anton,sans-serif;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 18px 16px;color:var(--mut)}
+</style>
+<section class="band faq" id="faq"><div class="wrap">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Los scripts vienen compilados?</summary><p>Puedes elegir: versión compilada (.luac) lista para usar, o versión con código abierto para editarla tú mismo, con un precio distinto.</p></details>
+  <details><summary>¿Funcionan en cualquier servidor MTA?</summary><p>Están hechos para MTA:SA 1.6. Algunos necesitan una base de datos MySQL o SQLite; lo indica cada script en su descripción.</p></details>
+  <details><summary>¿Puedo revender un script?</summary><p>No. La licencia es para uso en tu propio servidor. Para usos comerciales distintos, escríbeme.</p></details>
+  <details><summary>¿Hacen scripts por encargo?</summary><p>Sí. Cuéntame la idea por Discord y te paso un presupuesto y un tiempo de entrega.</p></details>
+</div></section>
+
+<style>
+.foot{background:var(--deep);color:#bdbdbd}
+.foot .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.foot h3{color:#fff;font-size:26px;margin-bottom:8px}.foot p{margin:0 0 6px}.foot a{color:#fff}
+.flagbar{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,#000 40px 60px)}
+.copy{text-align:center;font-size:14px;padding:16px;color:#888;background:#000}
+</style>
+<footer id="contacto">
+  <div class="flagbar"></div>
+  <div class="band foot"><div class="wrap">
+    <div><h3>Panama<span style="color:var(--red)">Store</span></h3><p>Scripts y packs de armas para servidores de Multi Theft Auto: San Andreas, hechos con PanamaCod.</p><p style="margin-top:12px">Pagos: PayPal y transferencia.</p></div>
+    <div><h3>Tienda</h3><p><a href="#catalogo">Catálogo</a></p><p><a href="#catalogo">Scripts</a></p><p><a href="#catalogo">Packs de armas</a></p></div>
+    <div><h3>Ayuda</h3><p><a href="#como">Cómo comprar</a></p><p><a href="#faq">Preguntas frecuentes</a></p><p>Discord: <strong>tu-usuario</strong></p><p><a href="https://discord.com">discord.gg/tu-invitacion</a></p></div>
+    <div><h3>Más</h3><p><a href="https://compilador-lua-mta.netlify.app">PanamaCompiler</a>: compila tus scripts Lua para MTA.</p></div>
+  </div></div>
+  <div class="copy">© 2026 PanamaStore · No afiliado a Multi Theft Auto ni a Rockstar Games.</div>
+</footer>
+
+<style>
+.shade{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;border-left:4px solid var(--red)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:30px}
+.x{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:10px;width:44px;height:44px;font-size:20px}
+.items{flex:1;overflow:auto;padding:12px 18px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:700}.it .pr{text-align:right;white-space:nowrap;font-weight:700}
+.it select{font:15px Rubik;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px;min-height:36px}
+.rm{background:none;border:0;color:var(--red);font-weight:700;padding:6px 0;text-align:right;min-height:36px}
+.df{padding:18px;border-top:1px solid var(--line);display:grid;gap:12px}
+.tot{display:flex;justify-content:space-between;font:28px Anton,sans-serif}
+.df .btn{width:100%;border:0}
+.order{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-height:200px;overflow:auto;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--deep);color:#fff;padding:12px 20px;border-radius:12px;z-index:60;transition:transform .25s;border:2px solid var(--red)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
+  <div class="dh"><h2>Tu carrito</h2><button class="x" id="closeCart" aria-label="Cerrar carrito">✕</button></div>
+  <div class="items" id="items"></div>
+  <div class="df" id="df"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detalles del recurso"><div class="mbox" id="mbox"></div></div>
+
+<style>
+.owner{position:fixed;inset:0;z-index:70;background:#000d;display:none;overflow-y:auto;padding:clamp(8px,3vw,32px)}
+.owner.on{display:block}
+.obox{max-width:1180px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:18px;padding:clamp(16px,3vw,32px)}
+.oh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.oh h2{font-size:clamp(30px,4vw,44px);margin-right:auto}
+.oh span{color:var(--mut)}
+.demo{background:#D2103420;border:1px solid var(--red);border-radius:10px;padding:10px 14px;margin:0 0 16px}
+.ostats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.ostats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--mut);font-size:14px}
+.ostats strong{display:block;font:34px Anton,sans-serif;color:var(--ink)}
+.ocols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.ocols{grid-template-columns:minmax(0,1fr)}}
+.ocols h3{font-size:26px;margin-bottom:12px}
+#pform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+#pform label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+#pform input:not([type=checkbox]),#pform select,#pform textarea{font:16px Rubik,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#pform textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.checks{display:flex;gap:18px;flex-wrap:wrap}.checks label{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;font-size:16px!important}
+.checks input{width:20px;height:20px;accent-color:var(--red)}
+.frow{display:flex;gap:10px;flex-wrap:wrap}.frow .btn{border:0;flex:1}
+.prev{height:120px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);overflow:hidden;position:relative}
+.prev img{width:100%;height:100%;object-fit:cover}
+.orow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.orow .mini{width:56px;height:56px;border-radius:8px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0a0a0a,#D21034);display:grid;place-items:center}
+.orow .mini svg{width:30px;height:30px}.orow .mini img{width:100%;height:100%;object-fit:cover}
+.orow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orow small{color:var(--mut)}
+.orow .acts{display:flex;gap:6px}.orow button{min-height:40px;border-radius:8px;padding:6px 10px;font-weight:700;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.orow .del{border-color:var(--red);color:#ff4d6d}.orow .del.sure{background:var(--red);color:#fff}
+.lic{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}.lic h3{font-size:26px;margin-bottom:8px}
+#newkey{background:#D2103420;border:1px solid var(--red);border-radius:12px;padding:14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#newkey code{font:18px ui-monospace,monospace;color:var(--ink);letter-spacing:1px}
+#newkey button{min-height:40px;border:2px solid var(--red);background:var(--red);color:#fff;border-radius:8px;padding:6px 14px;font-weight:700}
+.lrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.lrow code{font:15px ui-monospace,monospace;letter-spacing:.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow small{color:var(--mut)}.lrow .st{font-weight:700;font-size:13px;padding:2px 8px;border-radius:99px}
+.st.activa{background:#1a7a3a;color:#fff}.st.anulada{background:#555;color:#fff}.st.libre{background:#8c0a22;color:#fff}
+.lrow .acts{display:flex;gap:6px;flex-wrap:wrap}.lrow button{min-height:38px;border-radius:8px;padding:5px 10px;font-weight:700;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.lrow .rv{border-color:var(--red);color:#ff4d6d}.lrow .rv.sure{background:var(--red);color:#fff}
+@media(max-width:860px){.lrow{grid-template-columns:minmax(0,1fr)}.lform{flex-direction:column}}
+</style>
+<div class="owner" id="owner" role="dialog" aria-modal="true" aria-label="Menú de dueño">
+  <div class="obox">
+    <div class="oh"><h2>Menú de dueño</h2><span id="ohUser"></span><button class="x" id="closeOwner" aria-label="Cerrar menú de dueño">✕</button></div>
+    <p class="demo" id="demoNote" hidden>Vista previa: aquí los cambios no se guardan. El login con Discord y el guardado funcionan cuando subes la página a Netlify.</p>
+    <div class="ostats" id="ostats"></div>
+    <div class="ocols">
+      <div>
+        <h3 id="ftitle">Publicar recurso</h3>
+        <form id="pform" autocomplete="off">
+          <input type="hidden" name="id">
+          <label>Nombre<input name="n" required maxlength="60" placeholder="Ej: Inventario Pro"></label>
+          <div class="two">
+            <label>Categoría<select name="c"><option>Scripts</option><option>Packs de armas</option></select></label>
+            <label>Precio (USD, 0 = gratis)<input name="p" type="number" min="0" max="9999" step="0.01" value="0" required></label>
+          </div>
+          <label>Descripción<textarea name="d" maxlength="300" placeholder="Qué hace el script, en una o dos frases"></textarea></label>
+          <label>Características (separadas por coma)<input name="f" maxlength="150" placeholder="MySQL, Exports, dxDraw"></label>
+          <div class="two">
+            <label>Icono (si no subes imagen)<select name="ic"><option value="box">Caja</option><option value="gun">Arma</option><option value="hud">HUD</option><option value="key">Llave</option><option value="badge">Placa</option><option value="car">Auto</option><option value="trophy">Trofeo</option><option value="chat">Chat</option><option value="shield">Escudo</option><option value="map">Mapa</option><option value="crown">Corona</option></select></label>
+            <label>Versión MTA<input name="mv" maxlength="20" value="MTA:SA 1.6"></label>
+          </div>
+          <label>Imagen (opcional)<input type="file" id="pimg" accept="image/png,image/jpeg,image/webp"></label>
+          <div class="prev" id="prev">Sin imagen</div>
+          <div class="checks"><label><input type="checkbox" name="nw"> Marcar como nuevo</label></div>
+          <div class="frow"><button type="submit" class="btn red" id="psave">Publicar</button><button type="button" class="btn" id="preset" style="color:var(--ink);background:transparent;border:2px solid var(--line)">Limpiar</button></div>
+        </form>
+      </div>
+      <div><h3>Tus recursos</h3><div id="olist"></div></div>
+    </div>
+    <div class="lic">
+      <h3>Licencias de scripts</h3>
+      <p style="color:var(--mut);margin:0 0 14px;max-width:70ch">Crea una clave por cada venta. El cliente la pone en su script; al arrancar, el script le pregunta a tu web si la clave es válida para su servidor. La clave se liga al primer servidor que la use. Entrega siempre el script <strong>compilado</strong>.</p>
+      <form id="lform" class="frow" style="align-items:end;margin-bottom:16px">
+        <label style="flex:2;min-width:180px;display:grid;gap:4px;font-size:14px;color:var(--mut)">Para qué script<select name="pid" id="lpid"></select></label>
+        <label style="flex:2;min-width:160px;display:grid;gap:4px;font-size:14px;color:var(--mut)">Cliente (nota, opcional)<input name="disc" maxlength="60" placeholder="Usuario de Discord"></label>
+        <button type="submit" class="btn red" style="border:0;flex:1;min-width:140px">Crear clave</button>
+      </form>
+      <div id="newkey" hidden></div>
+      <div id="llist"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+let P=[];
+const norm=()=>P.forEach((p,i)=>{p.col=['#0a0a0a',i%2?'#8c0a22':'#D21034'];p.c0=p.c==='Packs de armas'?p.c:'Scripts';p.mv=p.mv||'MTA:SA 1.6';p.f=Array.isArray(p.f)?p.f:[];p.p=Number(p.p)||0;p.t=p.t||0;p.s=p.s||0});
+const ICON={
+ box:'<path d="M8 20l24-12 24 12v24L32 56 8 44z" fill="#fff3"/><path d="M8 20l24 12 24-12M32 32v24" stroke="#fff" stroke-width="4" fill="none"/>',
+ gun:'<path d="M6 22h44v10H30l-4 18h-10l3-18H6z" fill="#fff"/><rect x="50" y="24" width="8" height="5" fill="#fff"/>',
+ hud:'<circle cx="32" cy="34" r="22" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 34l12-12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ key:'<circle cx="22" cy="32" r="12" fill="none" stroke="#fff" stroke-width="5"/><path d="M34 32h24v8M48 32v8" stroke="#fff" stroke-width="5" fill="none"/>',
+ badge:'<path d="M32 6l20 8v16c0 14-9 22-20 28C21 52 12 44 12 30V14z" fill="#fff"/><path d="M32 20l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="#D21034"/>',
+ car:'<path d="M8 40l6-14h36l6 14v8H8z" fill="#fff"/><circle cx="20" cy="48" r="6" fill="#D21034" stroke="#fff" stroke-width="3"/><circle cx="44" cy="48" r="6" fill="#D21034" stroke="#fff" stroke-width="3"/>',
+ trophy:'<path d="M18 8h28v14c0 10-6 16-14 16s-14-6-14-16z" fill="#fff"/><path d="M28 38h8v8h8v8H20v-8h8z" fill="#fff"/>',
+ chat:'<path d="M8 12h48v30H26l-12 10V42H8z" fill="#fff"/>',
+ map:'<path d="M6 14l16-6 20 6 16-6v42l-16 6-20-6-16 6z" fill="#fff3" stroke="#fff" stroke-width="3"/><path d="M22 8v42M42 14v42" stroke="#fff" stroke-width="3"/><circle cx="32" cy="28" r="5" fill="#D21034"/>',
+ crown:'<path d="M8 46l4-28 12 12 8-18 8 18 12-12 4 28z" fill="#fff"/><rect x="8" y="48" width="48" height="6" fill="#fff"/>',
+ shield:'<path d="M32 6l22 8v14c0 14-10 24-22 30C20 52 10 42 10 28V14z" fill="#fff"/><path d="M22 32l7 7 13-14" stroke="#D21034" stroke-width="5" fill="none"/>'
+};
+const VER={c:{t:'Compilado',m:1},o:{t:'Código abierto',m:1.8}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const money=n=>'$'+n.toFixed(2);
+let cart=[];try{cart=JSON.parse(localStorage.getItem('ps_cart')||'[]');if(!Array.isArray(cart))cart=[]}catch(e){}
+const save=()=>{try{localStorage.setItem('ps_cart',JSON.stringify(cart))}catch(e){}};
+let cat='Todos';
+const cats=['Todos','Scripts','Packs de armas'];
+const chips=$('#chips');
+const drawChips=()=>{chips.innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<em>(${c==='Todos'?P.length:P.filter(p=>p.c0===c).length})</em></button>`).join('')+'<button class="clr" id="clr">Limpiar filtros</button>'};
+const priceHTML=p=>p.p===0?'<span class="free">GRATIS</span>':`${money(p.p)} <small>USD</small>`;
+const okImg=s=>typeof s==='string'&&(/^data:image\/(png|jpeg|webp);base64,/.test(s)||/^\/api\/img\/[A-Za-z0-9-]+(\?v=\d+)?$/.test(s));
+const thumb=p=>`<div class="thumb" style="background:linear-gradient(135deg,${p.col[0]},${p.col[1]})">${okImg(p.img)?`<img class="timg" src="${esc(p.img)}" alt="">`:''}<span class="tag">${esc(p.c0)}</span>${p.nw?'<span class="hot">Nuevo</span>':''}<span class="ver">${esc(p.mv)}</span>${okImg(p.img)?'':`<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[p.ic]||ICON.box}</svg>`}</div>`;
+const drawGrid=()=>{
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value,pf=$('#pf').value;
+  let L=P.filter(p=>(cat==='Todos'||p.c0===cat)&&(p.n+' '+p.d+' '+p.c).toLowerCase().includes(q)
+    &&(pf==='all'||(pf==='free'&&p.p===0)||(+pf&&p.p<+pf)));
+  L.sort((a,b)=>so==='low'?a.p-b.p:so==='high'?b.p-a.p:so==='new'?b.t-a.t||b.nw-a.nw:so==='name'?a.n.localeCompare(b.n,'es'):b.s-a.s||b.t-a.t);
+  $('#count').textContent=L.length;
+  $('#grid').innerHTML=L.length?L.map(p=>{const inC=cart.some(x=>x.id===p.id);return `<article class="card">${thumb(p)}
+    <div class="body"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="feat">${p.f.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
+    <div class="buy"><div class="price">${priceHTML(p)}</div><div class="acts"><button class="det" data-det="${esc(p.id)}">Ver detalles</button><button class="add ${inC?'in':''}" data-id="${esc(p.id)}" aria-label="${inC?'En carrito':'Añadir'} ${esc(p.n)}">${inC?'✓':p.p===0?'Obtener':'Añadir'}</button></div></div></div></article>`}).join('')
+  :`<div class="empty">${P.length?'No hay recursos con esos filtros. Prueba otra búsqueda o pide uno a medida.':'Próximamente: aún no hay scripts publicados. Únete al Discord para enterarte cuando salgan.'}</div>`;
+};
+const showDet=id=>{const p=P.find(p=>p.id===id),inC=cart.some(x=>x.id===id);
+  $('#mbox').innerHTML=`${thumb(p)}<div class="body"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
+  <ul>${p.f.map(f=>`<li>${esc(f)}</li>`).join('')}<li>Compatible con ${esc(p.mv)}</li>${p.c0==='Scripts'?'<li>Disponible compilado o con código abierto</li>':''}<li>Instalación y soporte por Discord</li></ul>
+  <div class="buy"><div class="price">${priceHTML(p)}</div><div class="acts"><button class="det" id="mclose">Cerrar</button><button class="add ${inC?'in':''}" data-id="${esc(p.id)}">${inC?'En carrito ✓':'Añadir al carrito'}</button></div></div></div>`;
+  $('#modal').classList.add('on');$('#mclose').focus()};
+const closeDet=()=>$('#modal').classList.remove('on');
+const lineP=x=>{const p=P.find(p=>p.id===x.id);return p.c0==='Scripts'?Math.round(p.p*VER[x.v].m*100)/100:p.p};
+const total=()=>cart.reduce((a,x)=>a+lineP(x),0);
+let orderTxt='';
+const drawCart=()=>{
+  $('#cartCount').textContent=cart.length;$('#cartSub').textContent=money(total());
+  $('#items').innerHTML=cart.length?cart.map((x,i)=>{const p=P.find(p=>p.id===x.id);return `<div class="it"><b>${esc(p.n)}</b><span class="pr">${lineP(x)?money(lineP(x)):'GRATIS'}</span>
+    ${p.c0==='Scripts'?`<select data-i="${i}" aria-label="Versión de ${esc(p.n)}">${Object.entries(VER).map(([k,v])=>`<option value="${k}" ${k===x.v?'selected':''}>${v.t}</option>`).join('')}</select>`:`<span style="color:var(--mut);font-size:14px">${esc(p.c0)}</span>`}<button class="rm" data-rm="${i}">Quitar</button></div>`}).join('')
+  :'<div class="empty" style="margin-top:20px">Tu carrito está vacío.<br>Añade algún script del catálogo.</div>';
+  $('#df').innerHTML=cart.length?`<div class="tot"><span>Total</span><span>${money(total())}</span></div>
+    ${orderTxt?`<pre class="order" id="ord">${esc(orderTxt)}</pre><button class="btn red" id="copy">Copiar pedido</button><p style="margin:0;font-size:14px;color:var(--mut)">Pega este resumen en Discord (<strong>tu-usuario</strong>) para completar la compra.</p>`:'<button class="btn red" id="checkout">Finalizar pedido</button>'}
+    <button class="btn" id="clear" style="color:var(--ink);border-color:var(--line)">Vaciar carrito</button>`:'';
+};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)};
+const openC=o=>{$('#drawer').classList.toggle('on',o);$('#shade').classList.toggle('on',o);$('#drawer').setAttribute('aria-hidden',!o);if(o)$('#closeCart').focus()};
+const refresh=()=>{orderTxt='';save();drawGrid();drawCart()};
+chips.addEventListener('click',e=>{if(e.target.id==='clr'){cat='Todos';$('#q').value='';$('#pf').value='all';$('#sort').value='pop';drawChips();drawGrid();return}
+  const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;drawChips();drawGrid()});
+$('#navcats').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;cat=a.dataset.go;drawChips();drawGrid()});
+$('#q').addEventListener('input',drawGrid);$('#sort').addEventListener('change',drawGrid);$('#pf').addEventListener('change',drawGrid);
+const addH=e=>{const d=e.target.closest('[data-det]');if(d){showDet(d.dataset.det);return}
+  const b=e.target.closest('.add');if(!b)return;const id=b.dataset.id;
+  if(cart.some(x=>x.id===id)){closeDet();openC(true);return}cart.push({id,v:'c'});refresh();toast('Añadido al carrito');if($('#modal').classList.contains('on'))showDet(id)};
+$('#grid').addEventListener('click',addH);$('#mbox').addEventListener('click',e=>{if(e.target.id==='mclose'){closeDet();return}addH(e)});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDet()});
+$('#openCart').addEventListener('click',()=>openC(true));$('#closeCart').addEventListener('click',()=>openC(false));$('#shade').addEventListener('click',()=>openC(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openC(false);closeDet()}});
+$('#items').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;cart[+s.dataset.i].v=s.value;refresh()});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;cart.splice(+b.dataset.rm,1);refresh()});
+$('#df').addEventListener('click',async e=>{
+  if(e.target.id==='checkout'){const code='PS-'+Date.now().toString(36).toUpperCase().slice(-6);
+    orderTxt=`Pedido ${code} · PanamaStore\n`+cart.map(x=>`- ${P.find(p=>p.id===x.id).n} (${VER[x.v].t}): ${money(lineP(x))}`).join('\n')+`\nTotal: ${money(total())} USD`;drawCart()}
+  if(e.target.id==='copy'){try{await navigator.clipboard.writeText(orderTxt);toast('Pedido copiado')}catch(err){const r=document.createRange();r.selectNodeContents($('#ord'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecciona y copia el texto')}}
+  if(e.target.id==='clear'){cart=[];refresh()}
+});
+
+/* ---------- Login con Discord y menú de dueño ---------- */
+let ME=null,OWNER=false,API=true,DEMO=false,pendingImg=null,sureId=null,LICS=[],sureKey=null;
+const api=async(path,opt={})=>{const r=await fetch(path,{credentials:'same-origin',...opt,headers:{'content-type':'application/json'}});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Error '+r.status));return d};
+const redrawAll=()=>{norm();drawChips();drawGrid();drawCart();if($('#owner').classList.contains('on'))drawOwner()};
+const drawUser=()=>{const b=$('#loginBtn'),u=$('#ubox');
+  if(!ME){b.hidden=false;u.hidden=true;u.innerHTML='';return}
+  b.hidden=true;u.hidden=false;
+  const av=!DEMO&&/^\d+$/.test(ME.id||'')&&/^(a_)?[a-f0-9]+$/i.test(ME.avatar||'')?`https://cdn.discordapp.com/avatars/${ME.id}/${ME.avatar}.png?size=64`:'';
+  u.innerHTML=`${av?`<img src="${av}" alt="">`:''}<span>${esc(ME.name)}</span>${OWNER?'<button id="ownBtn">Menú de dueño</button>':''}<button class="out" id="outBtn">Salir</button>`};
+const stat=(n,l)=>`<div><strong>${n}</strong>${l}</div>`;
+const drawOwner=()=>{
+  $('#ohUser').textContent=ME?ME.name:'';$('#demoNote').hidden=!DEMO;
+  $('#ostats').innerHTML=stat(P.length,'recursos publicados')+stat(P.filter(p=>p.c0==='Scripts').length,'scripts')+stat(P.filter(p=>p.c0==='Packs de armas').length,'packs de armas')+stat(P.filter(p=>p.p===0).length,'gratis');
+  $('#olist').innerHTML=P.length?[...P].sort((a,b)=>b.t-a.t).map(p=>`<div class="orow"><div class="mini">${okImg(p.img)?`<img src="${esc(p.img)}" alt="">`:`<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[p.ic]||ICON.box}</svg>`}</div>
+    <div><b>${esc(p.n)}</b><small>${esc(p.c)} · ${p.p?money(p.p):'Gratis'}</small></div>
+    <div class="acts"><button data-edit="${esc(p.id)}">Editar</button><button class="del ${sureId===p.id?'sure':''}" data-del="${esc(p.id)}">${sureId===p.id?'¿Seguro?':'Borrar'}</button></div></div>`).join('')
+    :'<div class="empty">Todavía no has publicado nada. Usa el formulario para subir tu primer script.</div>'};
+const F=()=>$('#pform');
+const setPrev=src=>{$('#prev').innerHTML=okImg(src)?`<img src="${esc(src)}" alt="Vista previa">`:'Sin imagen'};
+const resetForm=()=>{F().reset();F().id.value='';pendingImg=null;setPrev('');$('#ftitle').textContent='Publicar recurso';$('#psave').textContent='Publicar'};
+const fecha=t=>t?new Date(t).toLocaleDateString('es-PA',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
+const genDemoKey=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=()=>Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('');return`PSTORE-${b()}-${b()}-${b()}`};
+const drawLics=()=>{
+  $('#lpid').innerHTML=P.length?P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join(''):'<option value="">(publica un script primero)</option>';
+  $('#llist').innerHTML=LICS.length?LICS.map(l=>{const st=l.status==='anulada'?'anulada':(l.serial?'activa':'libre');const stx=st==='libre'?'sin usar':st;
+    return `<div class="lrow"><div><code>${esc(l.key)}</code><small>${esc(l.productName)}${l.discord?' · '+esc(l.discord):''}</small></div>
+    <div><small>Creada ${fecha(l.created)}<br>${l.serial?('Servidor fijado · última revisión '+fecha(l.lastCheck)):'Aún no instalada'}</small></div>
+    <div class="acts"><span class="st ${st}">${stx}</span><button data-copy="${esc(l.key)}">Copiar</button>
+    ${l.serial?`<button data-reset="${esc(l.key)}">Soltar servidor</button>`:''}
+    <button class="rv ${sureKey===l.key?'sure':''}" data-revoke="${esc(l.key)}">${l.status==='anulada'?'Reactivar':(sureKey===l.key?'¿Seguro?':'Anular')}</button></div></div>`}).join('')
+    :'<div class="empty">Todavía no has creado licencias.</div>'};
+const loadLics=async()=>{if(DEMO)return;try{const d=await api('/api/licenses');LICS=d.licenses||[]}catch(e){LICS=[]}};
+const openOwner=async()=>{if(!OWNER)return;sureId=null;sureKey=null;$('#newkey').hidden=true;drawOwner();drawLics();$('#owner').classList.add('on');$('#closeOwner').focus();await loadLics();drawLics()};
+const closeOwner=()=>$('#owner').classList.remove('on');
+const resize=file=>new Promise((ok,bad)=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type))return bad(new Error('Usa PNG, JPG o WEBP'));
+  const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,800/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>450000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>bad(new Error('No se pudo leer la imagen'));im.src=url});
+$('#pimg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{pendingImg=await resize(f);setPrev(pendingImg)}catch(err){toast(err.message);e.target.value=''}});
+$('#preset').addEventListener('click',resetForm);
+F().c.addEventListener('change',e=>{if(e.target.value==='Packs de armas'&&F().ic.value==='box')F().ic.value='gun'});
+F().addEventListener('submit',async e=>{e.preventDefault();const f=F(),id=f.id.value,old=P.find(p=>p.id===id);
+  const prod={id,n:f.n.value.trim(),c:f.c.value,p:Math.max(0,Number(f.p.value)||0),d:f.d.value.trim(),f:f.f.value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,6),ic:f.ic.value,mv:f.mv.value.trim()||'MTA:SA 1.6',nw:f.nw.checked?1:0,img:pendingImg!==null?pendingImg:(old?old.img||'':'')};
+  if(!prod.n){toast('Ponle un nombre');return}
+  const btn=$('#psave');btn.disabled=true;
+  try{if(DEMO){if(old)Object.assign(old,prod);else P.push({...prod,id:'d'+Date.now().toString(36),t:Date.now()})}
+    else{const d=await api('/api/products',{method:'POST',body:JSON.stringify({action:'save',product:prod})});P=d.products||[]}
+    redrawAll();toast(old?'Recurso actualizado':'Recurso publicado');resetForm()}
+  catch(err){toast(err.message)}finally{btn.disabled=false}});
+$('#olist').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){const p=P.find(x=>x.id===ed.dataset.edit);if(!p)return;const f=F();f.id.value=p.id;f.n.value=p.n;f.c.value=p.c;f.p.value=p.p;f.d.value=p.d||'';f.f.value=p.f.join(', ');f.ic.value=p.ic||'box';f.mv.value=p.mv;f.nw.checked=!!p.nw;f.c.value=p.c0;
+    pendingImg=null;setPrev(p.img);$('#ftitle').textContent='Editar: '+p.n;$('#psave').textContent='Guardar cambios';f.n.focus();return}
+  if(dl){const id=dl.dataset.del;if(sureId!==id){sureId=id;drawOwner();return}sureId=null;
+    try{if(DEMO)P=P.filter(p=>p.id!==id);else{const d=await api('/api/products',{method:'POST',body:JSON.stringify({action:'delete',id})});P=d.products||[]}
+      cart=cart.filter(x=>x.id!==id);save();if(F().id.value===id)resetForm();redrawAll();toast('Recurso borrado')}catch(err){toast(err.message);drawOwner()}}});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,pid=f.pid.value,p=P.find(x=>x.id===pid);
+  if(!p){toast('Primero publica un script');return}
+  const btn=f.querySelector('button');btn.disabled=true;
+  try{let key;if(DEMO){key=genDemoKey();LICS.unshift({key,productId:pid,productName:p.n,discord:f.disc.value.trim(),serial:'',status:'activa',created:Date.now(),lastCheck:0})}
+    else{const d=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'create',productId:pid,productName:p.n,discord:f.disc.value.trim()})});LICS=d.licenses||[];key=d.created}
+    f.disc.value='';drawLics();
+    $('#newkey').hidden=false;$('#newkey').innerHTML=`<code>${esc(key)}</code><button data-copy="${esc(key)}">Copiar clave</button><small style="color:var(--mut)">Envíale esta clave al cliente.</small>`}
+  catch(err){toast(err.message)}finally{btn.disabled=false}});
+const copiar=async t=>{try{await navigator.clipboard.writeText(t);toast('Clave copiada')}catch(e){toast('Copia manual: '+t)}};
+const licAct=async(action,key)=>{if(DEMO){const l=LICS.find(x=>x.key===key);if(l){if(action==='revoke')l.status=l.status==='anulada'?'activa':'anulada';if(action==='reset'){l.serial='';if(l.status==='anulada')l.status='activa'}}drawLics();return}
+  try{const d=await api('/api/licenses',{method:'POST',body:JSON.stringify({action,key})});LICS=d.licenses||[];drawLics()}catch(err){toast(err.message)}};
+$('#newkey').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)copiar(c.dataset.copy)});
+$('#llist').addEventListener('click',e=>{const cp=e.target.closest('[data-copy]'),rs=e.target.closest('[data-reset]'),rv=e.target.closest('[data-revoke]');
+  if(cp){copiar(cp.dataset.copy);return}
+  if(rs){licAct('reset',rs.dataset.reset);return}
+  if(rv){const k=rv.dataset.revoke,l=LICS.find(x=>x.key===k);
+    if(l&&l.status==='anulada'){licAct('revoke',k);return}
+    if(sureKey!==k){sureKey=k;drawLics();return}sureKey=null;licAct('revoke',k)}});
+$('#closeOwner').addEventListener('click',closeOwner);
+$('#owner').addEventListener('click',e=>{if(e.target.id==='owner')closeOwner()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOwner()});
+$('#loginBtn').addEventListener('click',()=>{if(API){location.href='/api/login';return}
+  DEMO=true;ME={name:'Dueño (vista previa)'};OWNER=true;drawUser();openOwner()});
+$('#ubox').addEventListener('click',e=>{if(e.target.id==='ownBtn')openOwner();
+  if(e.target.id==='outBtn'){if(DEMO){DEMO=false;ME=null;OWNER=false;closeOwner();drawUser()}else location.href='/api/logout'}});
+const load=async()=>{
+  try{const d=await api('/api/products');P=Array.isArray(d.products)?d.products:[]}catch(e){API=false}
+  norm();cart=cart.filter(x=>P.some(p=>p.id===x.id));if(API)save();
+  drawChips();drawGrid();drawCart();
+  if(API){try{const m=await api('/api/me');ME=m.user||null;OWNER=!!m.owner}catch(e){}}
+  drawUser();
+  const q=new URLSearchParams(location.search);if(q.get('login')==='error')toast('No se pudo iniciar sesión con Discord');
+  if(ME&&OWNER&&q.get('login')==='ok')openOwner();
+  if(q.has('login'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
+norm();drawChips();drawGrid();drawCart();load();
+}
+</script>
+</body>
+</html>
