@@ -1,10 +1,11 @@
 // /api/callback → Discord vuelve aquí; se cambia el código por el usuario y se crea la sesión.
 import { getCookie, cookie, sign, baseUrl, isOwner } from '../lib/session.mjs';
 
-const back = (req, result, extraCookies = []) => {
+// Enviamos una sola cookie por respuesta: si hay sesión, va la sesión;
+// si no, se borra el ps_state. Dos "set-cookie" juntas las mezcla el navegador.
+const back = (req, result, sessionCookie) => {
   const h = new Headers({ location: `${baseUrl(req)}/?login=${result}`, 'cache-control': 'no-store' });
-  h.append('set-cookie', cookie('ps_state', '', 0));
-  for (const c of extraCookies) h.append('set-cookie', c);
+  h.append('set-cookie', sessionCookie || cookie('ps_state', '', 0));
   return new Response(null, { status: 302, headers: h });
 };
 
@@ -42,7 +43,7 @@ export default async (req) => {
       avatar: u.avatar ? String(u.avatar) : '',
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 días
     };
-    return back(req, isOwner(session) ? 'ok' : 'user', [cookie('ps_session', sign(session), 7 * 24 * 60 * 60)]);
+    return back(req, isOwner(session) ? 'ok' : 'user', cookie('ps_session', sign(session), 7 * 24 * 60 * 60));
   } catch {
     return back(req, 'error');
   }
