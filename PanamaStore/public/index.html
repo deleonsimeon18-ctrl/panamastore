@@ -319,7 +319,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
       <p style="color:var(--mut);margin:0 0 14px;max-width:70ch">Crea una clave por cada venta. El cliente la pone en su script; al arrancar, el script le pregunta a tu web si la clave es válida para su servidor. La clave se liga al primer servidor que la use. Entrega siempre el script <strong>compilado</strong>.</p>
       <form id="lform" class="frow" style="align-items:end;margin-bottom:16px">
         <label style="flex:2;min-width:180px;display:grid;gap:4px;font-size:14px;color:var(--mut)">Para qué script<select name="pid" id="lpid"></select></label>
-        <label style="flex:2;min-width:160px;display:grid;gap:4px;font-size:14px;color:var(--mut)">Cliente (nota, opcional)<input name="disc" maxlength="60" placeholder="Usuario de Discord"></label>
+        <label style="flex:2;min-width:160px;display:grid;gap:4px;font-size:14px;color:var(--mut)">ID de Discord del cliente<input name="disc" inputmode="numeric" maxlength="25" placeholder="Ej: 1043389295211335680"></label>
         <button type="submit" class="btn red" style="border:0;flex:1;min-width:140px">Crear clave</button>
       </form>
       <div id="newkey" hidden></div>
@@ -436,7 +436,7 @@ const genDemoKey=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=()=>Array.fro
 const drawLics=()=>{
   $('#lpid').innerHTML=P.length?P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join(''):'<option value="">(publica un script primero)</option>';
   $('#llist').innerHTML=LICS.length?LICS.map(l=>{const st=l.status==='anulada'?'anulada':(l.serial?'activa':'libre');const stx=st==='libre'?'sin usar':st;
-    return `<div class="lrow"><div><code>${esc(l.key)}</code><small>${esc(l.productName)}${l.discord?' · '+esc(l.discord):''}</small></div>
+    return `<div class="lrow"><div><code>${esc(l.key)}</code><small>${esc(l.productName)}${l.discord?' · Discord del cliente: '+esc(l.discord):' · sin cliente'}</small></div>
     <div><small>Creada ${fecha(l.created)}<br>${l.serial?('Servidor fijado · última revisión '+fecha(l.lastCheck)):'Aún no instalada'}</small></div>
     <div class="acts"><span class="st ${st}">${stx}</span><button data-copy="${esc(l.key)}">Copiar</button>
     ${l.serial?`<button data-reset="${esc(l.key)}">Soltar servidor</button>`:''}
@@ -467,9 +467,11 @@ $('#olist').addEventListener('click',async e=>{const ed=e.target.closest('[data-
       cart=cart.filter(x=>x.id!==id);save();if(F().id.value===id)resetForm();redrawAll();toast('Recurso borrado')}catch(err){toast(err.message);drawOwner()}}});
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,pid=f.pid.value,p=P.find(x=>x.id===pid);
   if(!p){toast('Primero publica un script');return}
+  const disc=f.disc.value.trim();
+  if(disc&&!/^\d{5,25}$/.test(disc)){toast('El ID de Discord del cliente son solo números');return}
   const btn=f.querySelector('button');btn.disabled=true;
-  try{let key;if(DEMO){key=genDemoKey();LICS.unshift({key,productId:pid,productName:p.n,discord:f.disc.value.trim(),serial:'',status:'activa',created:Date.now(),lastCheck:0})}
-    else{const d=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'create',productId:pid,productName:p.n,discord:f.disc.value.trim()})});LICS=d.licenses||[];key=d.created}
+  try{let key;if(DEMO){key=genDemoKey();LICS.unshift({key,productId:pid,productName:p.n,discord:disc,serial:'',status:'activa',created:Date.now(),lastCheck:0})}
+    else{const d=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'create',productId:pid,productName:p.n,discord:disc})});LICS=d.licenses||[];key=d.created}
     f.disc.value='';drawLics();
     $('#newkey').hidden=false;$('#newkey').innerHTML=`<code>${esc(key)}</code><button data-copy="${esc(key)}">Copiar clave</button><small style="color:var(--mut)">Envíale esta clave al cliente.</small>`}
   catch(err){toast(err.message)}finally{btn.disabled=false}});
