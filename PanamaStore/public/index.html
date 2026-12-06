@@ -247,6 +247,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 <style>
 .owner{position:fixed;inset:0;z-index:70;background:#000d;display:none;overflow-y:auto;padding:clamp(8px,3vw,32px)}
 .owner.on{display:block}
+.owner.solo{background:var(--bg)}
 .obox{max-width:1180px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:18px;padding:clamp(16px,3vw,32px)}
 .oh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.oh h2{font-size:clamp(30px,4vw,44px);margin-right:auto}
 .oh span{color:var(--mut)}
@@ -443,8 +444,8 @@ const drawLics=()=>{
     <button class="rv ${sureKey===l.key?'sure':''}" data-revoke="${esc(l.key)}">${l.status==='anulada'?'Reactivar':(sureKey===l.key?'¿Seguro?':'Anular')}</button></div></div>`}).join('')
     :'<div class="empty">Todavía no has creado licencias.</div>'};
 const loadLics=async()=>{if(DEMO)return;try{const d=await api('/api/licenses');LICS=d.licenses||[]}catch(e){LICS=[]}};
-const openOwner=async()=>{if(!OWNER)return;sureId=null;sureKey=null;$('#newkey').hidden=true;drawOwner();drawLics();$('#owner').classList.add('on');$('#closeOwner').focus();await loadLics();drawLics()};
-const closeOwner=()=>$('#owner').classList.remove('on');
+const openOwner=async(solo)=>{if(!OWNER)return;sureId=null;sureKey=null;$('#newkey').hidden=true;drawOwner();drawLics();$('#owner').classList.add('on');$('#owner').classList.toggle('solo',!!solo);$('#closeOwner').focus();await loadLics();drawLics()};
+const closeOwner=()=>{$('#owner').classList.remove('on');if(location.hash==='#dueno'){try{location.hash=''}catch(e){}try{window.close()}catch(e){}}};
 const resize=file=>new Promise((ok,bad)=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type))return bad(new Error('Usa PNG, JPG o WEBP'));
   const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,800/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>450000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>bad(new Error('No se pudo leer la imagen'));im.src=url});
@@ -490,7 +491,7 @@ $('#owner').addEventListener('click',e=>{if(e.target.id==='owner')closeOwner()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOwner()});
 $('#loginBtn').addEventListener('click',()=>{if(API){location.href='/api/login';return}
   DEMO=true;ME={name:'Dueño (vista previa)'};OWNER=true;drawUser();openOwner()});
-$('#ubox').addEventListener('click',e=>{if(e.target.id==='ownBtn')openOwner();
+$('#ubox').addEventListener('click',e=>{if(e.target.id==='ownBtn'){if(DEMO){openOwner(true)}else{window.open(location.pathname+'#dueno','_blank')}}
   if(e.target.id==='outBtn'){if(DEMO){DEMO=false;ME=null;OWNER=false;closeOwner();drawUser()}else location.href='/api/logout'}});
 const load=async()=>{
   try{const d=await api('/api/products');P=Array.isArray(d.products)?d.products:[]}catch(e){API=false}
@@ -499,8 +500,12 @@ const load=async()=>{
   if(API){try{const m=await api('/api/me');ME=m.user||null;OWNER=!!m.owner}catch(e){}}
   drawUser();
   const q=new URLSearchParams(location.search);if(q.get('login')==='error')toast('No se pudo iniciar sesión con Discord');
-  if(ME&&OWNER&&q.get('login')==='ok')openOwner();
-  if(q.has('login'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
+  if(q.has('login'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  const wantPanel=location.hash==='#dueno'||q.get('login')==='ok';
+  if(wantPanel){
+    if(OWNER)openOwner(true);
+    else if(API&&!ME){location.href='/api/login';return}
+  }};
 norm();drawChips();drawGrid();drawCart();load();
 }
 </script>
